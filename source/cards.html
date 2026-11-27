@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+  Source for the organization-profile panels. Rendered to PNG by source/render.js.
+  Open with ?card=services|store|process|footer
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet" />
+<style>
+  :root { --paper: #f2f2f1; --ink: #1d1d1d; --night: #0a0a0a; --muted: #666; --muted-d: #8f8f8c; --rule: #a9a9a6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body { font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  .card { width: 1200px; position: relative; overflow: hidden; border-radius: 28px; }
+  .dark { background: var(--night); color: #fff; }
+  .light { background: var(--paper); color: var(--ink); }
+  .grid-bg { position: absolute; inset: 0; background-size: 48px 48px; pointer-events: none; }
+  .dark .grid-bg { background-image: linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px); }
+  .light .grid-bg { background-image: linear-gradient(to right, rgba(0,0,0,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,.045) 1px, transparent 1px); }
+  .label { font-family: "JetBrains Mono", monospace; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 12px; font-weight: 500; }
+  .label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .meta { font-family: "JetBrains Mono", monospace; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  .dark .meta { color: var(--muted-d); } .light .meta { color: var(--muted); }
+  h2 { font-weight: 780; letter-spacing: -.05em; line-height: .9; }
+  .pad { padding: 64px 72px; position: relative; }
+
+  /* services */
+  .svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; margin-top: 56px; }
+  .svc { border-top: 1px solid var(--rule); padding: 22px 0 30px; display: grid; grid-template-columns: 44px 1fr; row-gap: 8px; }
+  .svc .n { font-family: "JetBrains Mono", monospace; font-size: 14px; color: var(--muted); padding-top: 9px; }
+  .svc .t { font-size: 30px; font-weight: 720; letter-spacing: -.04em; line-height: 1.05; }
+  .svc .d { grid-column: 2; font-size: 16px; color: var(--muted); line-height: 1.4; }
+
+  /* store */
+  .store-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 56px; align-items: end; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .cat { border-top: 1px solid #2c2c2c; padding: 18px 0; display: flex; align-items: center; justify-content: space-between; }
+  .cat span:first-child { font-size: 22px; font-weight: 650; letter-spacing: -.025em; }
+  .tiles { display: flex; gap: 18px; margin-top: 46px; }
+  .tile { flex: 1; height: 150px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 16px; display: grid; place-items: center; background: #111; }
+
+  /* process */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 52px; position: relative; }
+  .steps::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--ink); }
+  .step { padding-top: 34px; position: relative; }
+  .step::before { content: ""; position: absolute; top: -7px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+  .step .num { font-size: 92px; font-weight: 800; letter-spacing: -.06em; line-height: .8; }
+  .step .glyph { height: 110px; margin: 26px 0 18px; }
+  .step .t { font-size: 30px; font-weight: 720; letter-spacing: -.04em; }
+  .step .d { font-size: 16px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* footer */
+  .mark-word { font-size: 158px; font-weight: 800; letter-spacing: -.055em; line-height: .78; display: flex; justify-content: space-between; margin: 0 -6px; }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 52px; }
+  .soon { border: 1.5px solid #fff; border-radius: 999px; padding: 12px 22px; display: inline-flex; align-items: center; gap: 12px; }
+  .soon i { width: 9px; height: 9px; border-radius: 50%; background: #fff; display: inline-block; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const MARK = ["M0 0 H60 A40 40 0 0 1 88 68 L60 96 L32 68 L60 40 H40 V160 H0Z", "M160 160 H100 A40 40 0 0 1 72 92 L100 64 L128 92 L100 120 H120 V0 H160Z"];
+const mark = (fill, stroke, w = 110) => `<svg width="${w}" height="${w}" viewBox="-4 -4 168 168">${MARK.map(d => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join("")}</svg>`;
+
+const cards = {
+  services: () => `
+  <div class="card light" id="card"><div class="grid-bg"></div><div class="pad">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><p class="label">01 / What we build</p>
+        <h2 style="font-size:76px;margin-top:26px">Ideas into experiences.<br>Experiences into impact.</h2></div>
+      ${mark("#1d1d1d", "#1d1d1d", 92)}
+    </div>
+    <div class="svc-grid">
+      ${[
+        ["Websites", "Next.js · WordPress · web apps"],
+        ["Apps", "iOS · Android · app templates"],
+        ["PC Software", "Desktop apps · dashboards · CRM"],
+        ["AI & RAG", "Custom AI · agents · RAG"],
+        ["Automation", "Workflows · APIs · integrations"],
+        ["SaaS Products", "For clients, and our own"],
+        ["Brand Kits", "Identity · guidelines · media kits"],
+        ["UI / UX", "Product design · design systems"],
+        ["E-commerce", "Storefronts · headless · checkout"],
+      ].map(([t, d], i) => `<div class="svc"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${t}</span><span class="d">${d}</span></div>`).join("")}
+    </div>
+  </div></div>`,
+
+  store: () => `
+  <div class="card dark" id="card"><div class="grid-bg"></div><div class="pad">
+    <p class="label">02 / The BuildBeyond Store</p>
+    <div class="store-row" style="margin-top:28px">
+      <h2 style="font-size:96px;white-space:nowrap">Built once.<br>Beyond limits.</h2>
+      <p style="font-size:20px;line-height:1.5;color:#cfcfcc;padding-bottom:10px">Templates, tools and ready-to-use software, crafted so you can launch faster and create without limits.</p>
+    </div>
+    <div class="tiles">
+      ${[
+        `<svg width="86" height="86" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.5"><rect x="10" y="18" width="80" height="60" rx="6"/><path d="M10 32h80M22 46h40M22 56h26"/><rect x="64" y="44" width="16" height="22" fill="#fff" stroke="none"/></svg>`,
+        `<svg width="86" height="86" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="50" cy="50" r="34"/><path d="M30 64 50 30 70 64M38 52h24"/></svg>`,
+        `<svg width="86" height="86" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.5"><rect x="30" y="10" width="40" height="80" rx="10"/><rect x="38" y="24" width="24" height="20" rx="3" fill="#fff" stroke="none"/><path d="M38 58h24M38 66h16"/></svg>`,
+        `<svg width="86" height="86" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.5"><path d="M18 30 34 50 18 70M44 72h38"/></svg>`,
+        `<svg width="86" height="86" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.5"><rect x="10" y="22" width="34" height="24" rx="4" fill="#fff" stroke="none"/><rect x="56" y="22" width="34" height="24" rx="4"/><rect x="10" y="56" width="80" height="22" rx="11"/><circle cx="74" cy="67" r="7" fill="#fff" stroke="none"/></svg>`,
+        `<svg width="86" height="86" viewBox="0 0 100 100"><text x="50" y="66" text-anchor="middle" font-family="Inter" font-weight="800" font-size="50" fill="#fff" letter-spacing="-3">Aa</text><rect x="22" y="78" width="14" height="14" rx="3" fill="#fff"/><rect x="43" y="78" width="14" height="14" rx="3" fill="#8f8f8c"/><rect x="64" y="78" width="14" height="14" rx="3" fill="none" stroke="#fff" stroke-width="2"/></svg>`,
+      ].map(g => `<div class="tile">${g}</div>`).join("")}
+    </div>
+    <div class="cats" style="margin-top:40px">
+      ${["Next.js & WordPress templates", "App templates", "Ready-to-use software", "Developer tools", "Scripts & integrations", "UI kits & media kits"]
+        .map((c, i) => `<div class="cat"><span>${c}</span><span class="meta">${String(i + 1).padStart(2, "0")}</span></div>`).join("")}
+    </div>
+  </div></div>`,
+
+  process: () => `
+  <div class="card light" id="card"><div class="grid-bg"></div><div class="pad">
+    <p class="label">03 / How we build</p>
+    <h2 style="font-size:76px;margin-top:26px">From the first thought<br>to the final detail.</h2>
+    <div class="steps">
+      ${[
+        ["Discover", "Understand the problem, the audience and the opportunity.",
+          `<svg height="110" viewBox="-10 -10 180 180" fill="none" stroke="#1d1d1d" stroke-width="2" vector-effect="non-scaling-stroke"><circle cx="80" cy="80" r="70" stroke-dasharray="4 6"/><circle cx="80" cy="80" r="10" fill="#1d1d1d" stroke="none"/></svg>`],
+        ["Design", "Shape the idea into a clear, beautiful system.",
+          `<svg height="110" viewBox="-10 -10 180 180" fill="none" stroke="#1d1d1d" stroke-width="2"><rect width="160" height="160"/><path d="M0 0 160 160M160 0 0 160" stroke-dasharray="4 6"/><circle cx="60" cy="40" r="40"/><circle cx="100" cy="120" r="40"/></svg>`],
+        ["Develop", "Engineer it properly: reliable, fast, scalable.",
+          `<svg height="110" viewBox="-10 -10 180 180" fill="none" stroke="#1d1d1d" stroke-width="2.5">${MARK.map(d => `<path d="${d}"/>`).join("")}</svg>`],
+        ["Deliver", "Launch it, measure it, keep evolving it.",
+          `<svg height="110" viewBox="-10 -10 180 180" fill="#1d1d1d">${MARK.map(d => `<path d="${d}"/>`).join("")}</svg>`],
+      ].map(([t, d, g], i) => `<div class="step"><div class="num">${String(i + 1).padStart(2, "0")}</div><div class="glyph">${g}</div><div class="t">${t}</div><div class="d">${d}</div></div>`).join("")}
+    </div>
+  </div></div>`,
+
+  footer: () => `
+  <div class="card dark" id="card"><div class="grid-bg"></div><div class="pad" style="padding-bottom:40px">
+    <div class="foot-row">
+      <div style="display:flex;align-items:center;gap:22px">${mark("#fff", "#fff", 64)}<div><div style="font-size:30px;font-weight:720;letter-spacing:-.03em">We don’t just build.</div><div style="font-size:30px;font-weight:720;letter-spacing:-.03em;color:#8f8f8c">We build beyond.</div></div></div>
+      <span class="soon meta" style="color:#fff"><i></i>Launching soon</span>
+    </div>
+    <div style="height:1px;background:#2c2c2c;margin-bottom:44px"></div>
+    <div class="mark-word">${"BUILDBEYOND".split("").map(c => `<span>${c}</span>`).join("")}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:34px" class="meta"><span>Imagine. Build. Evolve.</span><span>Websites · Apps · Software · AI · SaaS · Brand</span></div>
+  </div></div>`,
+};
+const which = new URLSearchParams(location.search).get("card") || "services";
+document.getElementById("root").innerHTML = cards[which]();
+window.ready = document.fonts.ready.then(() => true);
+</script>
+</body>
+</html>
